@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Stok Barang{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-head">
+  <h1>Stok Barang</h1>
+  <p class="page-sub">Barang masuk, keluar, dan penyesuaian — semua tercatat di buku pergerakan.</p>
+</div>
+
+{% if current_user.role == 'admin' %}
+<div class="cards">
+  <div class="card stock-action">
+    <h2>{{ icon('tambah') }}Stok Masuk</h2>
+    <form method="post" action="{{ url_for('products.stok_masuk') }}">
+      <div class="form-group">
+        <label for="masuk_product_id">Produk</label>
+        <select id="masuk_product_id" name="product_id" required>
+          {% for p in products %}
+          <option value="{{ p.id }}">{{ p.sku }} - {{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="masuk_qty">Jumlah</label>
+        <input type="number" id="masuk_qty" name="qty" min="1" required>
+      </div>
+      <div class="form-group">
+        <label for="masuk_note">Catatan</label>
+        <input type="text" id="masuk_note" name="note" placeholder="cth. Kulakan dari supplier">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Simpan Masuk</button>
+    </form>
+  </div>
+
+  <div class="card stock-action out">
+    <h2>{{ icon('keluar') }}Stok Keluar</h2>
+    <form method="post" action="{{ url_for('products.stok_keluar') }}">
+      <div class="form-group">
+        <label for="keluar_product_id">Produk</label>
+        <select id="keluar_product_id" name="product_id" required>
+          {% for p in products %}
+          <option value="{{ p.id }}">{{ p.sku }} - {{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="keluar_qty">Jumlah</label>
+        <input type="number" id="keluar_qty" name="qty" min="1" required>
+      </div>
+      <div class="form-group">
+        <label for="keluar_note">Catatan</label>
+        <input type="text" id="keluar_note" name="note" placeholder="cth. Rusak / kadaluarsa">
+      </div>
+      <button type="submit" class="btn btn-amber btn-block">Simpan Keluar</button>
+    </form>
+  </div>
+
+  <div class="card stock-action adj">
+    <h2>{{ icon('stok') }}Sesuaikan Stok</h2>
+    <form method="post" action="{{ url_for('products.stok_sesuaikan') }}">
+      <div class="form-group">
+        <label for="sesuai_product_id">Produk</label>
+        <select id="sesuai_product_id" name="product_id" required>
+          {% for p in products %}
+          <option value="{{ p.id }}">{{ p.sku }} - {{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="sesuai_stok_baru">Stok Baru</label>
+        <input type="number" id="sesuai_stok_baru" name="stok_baru" min="0" required>
+      </div>
+      <div class="form-group">
+        <label for="sesuai_note">Catatan</label>
+        <input type="text" id="sesuai_note" name="note" placeholder="cth. Hasil opname">
+      </div>
+      <button type="submit" class="btn btn-block">Simpan Penyesuaian</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Waktu</th>
+        <th>Produk</th>
+        <th>Tipe</th>
+        <th class="num">Jumlah</th>
+        <th>Catatan</th>
+        <th>Petugas</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in movements %}
+      <tr>
+        <td class="muted">{{ m.created_at }}</td>
+        <td><b>{{ m.product_name }}</b> <span class="muted">{{ m.product_sku }}</span></td>
+        <td>
+          {% if m.type == 'in' %}<span class="type-pill type-in">Masuk</span>
+          {% elif m.type == 'out' %}<span class="type-pill type-out">Keluar</span>
+          {% elif m.type == 'sale' %}<span class="type-pill type-sale">Penjualan</span>
+          {% elif m.type == 'adjust' %}<span class="type-pill type-adj">Penyesuaian</span>
+          {% else %}<span class="type-pill type-adj">{{ m.type }}</span>{% endif %}
+        </td>
+        <td class="num">
+          {% if m.qty > 0 %}
+          <span class="qty-pos">+{{ m.qty }}</span>
+          {% elif m.qty < 0 %}
+          <span class="qty-neg">{{ m.qty }}</span>
+          {% else %}
+          {{ m.qty }}
+          {% endif %}
+        </td>
+        <td class="muted">{{ m.note }}</td>
+        <td>{{ m.user_name }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">Belum ada pergerakan stok.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

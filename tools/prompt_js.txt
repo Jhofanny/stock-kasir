@@ -1,0 +1,13 @@
+Tulis file JavaScript `static/app.js` untuk aplikasi kasir+stok toko kecil (vanilla JS, tanpa framework). Kembalikan KODE SAJA dalam satu blok ```javascript, tanpa penjelasan.
+
+Fitur yang harus ada:
+1. Konfirmasi hapus: semua form dengan atribut data-confirm="pesan..." — saat submit, tampilkan confirm(pesan); bila batal, batalkan submit.
+2. POS (hanya jalan bila ada elemen #pos-app):
+   - Daftar produk dirender server; tiap kartu produk punya data-id, data-name, data-price.
+   - Klik kartu produk -> tambah ke keranjang (qty +1 bila sudah ada).
+   - Keranjang disimpan di variabel JS (object key = product_id, value {id, name, price, qty}).
+   - renderCart(): tampilkan baris keranjang (nama, harga, tombol - / qty / +, hapus), subtotal, diskon (input #discount, angka rupiah, default 0), total, input bayar tunai #paid, kembalian = paid - total (tampilkan langsung saat mengetik).
+   - Tombol #btn-checkout: kirim fetch POST ke /kasir/checkout dengan JSON {items: [{product_id, qty}], discount, paid}. Bila sukses (ok true): tampilkan area sukses dengan invoice, total, kembalian, dan tautan "Lihat Struk" ke /kasir/struk/<sale_id>; kosongkan keranjang. Bila gagal: tampilkan pesan error dari server di #pos-error.
+   - Format rupiah Indonesia (titik ribuan) untuk semua angka yang ditampilkan.
+3. Flash message: sembunyikan otomatis setelah 5 detik (fade sederhana).
+4. Semua kode dibungkus DOMContentLoaded. Tanpa inline onclick di HTML — pakai addEventListener dan event delegation. Jangan pakai localStorage.

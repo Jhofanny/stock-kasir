@@ -1,0 +1,22 @@
+Tulis file CSS `static/style.css` untuk aplikasi kasir+stok toko kecil bernama KasirStok. Kembalikan KODE SAJA dalam satu blok ```css, tanpa penjelasan.
+
+Brand sheet (WAJIB pakai CSS variables, tanpa nilai hardcode di komponen):
+--ink: #0F172A; --primary: #0E7A5F; --primary-dark: #0A5C48; --accent: #F59E0B; --danger: #DC2626; --bg: #F4F6F5; --surface: #FFFFFF; --muted: #64748B; --border: #E2E8F0.
+Font: system stack (-apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial).
+
+Yang harus ada:
+- Reset ringan, box-sizing border-box, body bg var(--bg) warna var(--ink).
+- Layout: sidebar kiri tetap 240px (logo "KasirStok" + nav: Dashboard, Kasir, Produk, Stok, Transaksi, Laporan, Keluar sebagai form POST) + konten utama dengan padding 24px. Sidebar hijau gelap (var(--primary-dark)) dengan teks putih.
+- Kartu statistik: putih, radius 12px, border 1px var(--border), garis aksen kiri 4px var(--primary) (peringatan: amber; bahaya: merah), angka besar tebal.
+- Tabel: lebar penuh, header abu muda, baris belang halus, angka rata kanan (class .num). Bungkus tabel dalam .table-wrap { overflow-x: auto; } supaya halaman tidak overflow di HP.
+- Form: label di atas input, input/select padding 10px, border 1px var(--border), radius 8px, focus outline 2px var(--primary).
+- Tombol: .btn (padding 10px 16px, radius 8px, tanpa underline), .btn-primary hijau, .btn-amber, .btn-danger merah, .btn-ghost putih berborder. Hover sedikit gelap. Transisi 150ms ease-out.
+- Flash message: .flash-success (hijau muda), .flash-error (merah muda), .flash-info (biru muda).
+- Badge: .badge (kecil, radius penuh) untuk stok menipis (amber) dan habis (merah).
+- POS: grid 2 kolom (daftar produk | keranjang) di desktop; 1 kolom di bawah 900px. Kartu produk kecil bisa diklik (cursor pointer, hover border hijau). Keranjang sticky di desktop.
+- Struk: .receipt (lebar max 360px, tengah, font monospace untuk angka, garis pemisah dashed).
+- Placeholder foto produk: .thumb (64px kotak, radius 8px, huruf awal nama produk putih di atas latar hijau).
+- Login: halaman tengah, kartu 380px.
+- Responsif: di bawah 768px sidebar jadi topbar horizontal (logo + nav bisa scroll horizontal), padding konten 16px, judul lebih kecil. Halaman TIDAK boleh overflow horizontal di 390px.
+- Print: saat print, sembunyikan sidebar dan tombol, tampilkan hanya .receipt.
+- Hormati prefers-reduced-motion (matikan transisi).

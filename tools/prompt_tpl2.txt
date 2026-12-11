@@ -1,0 +1,12 @@
+Tulis 3 template Jinja2 untuk aplikasi kasir+stok toko kecil (Flask). Kembalikan KODE SAJA, tanpa penjelasan, dengan format: tiap file diawali baris `### FILE: templates/nama.html` lalu blok kode (```html ... ```).
+
+Konteks: semua extends "base.html". Filter Jinja `rupiah` tersedia. Variabel `current_user` tersedia (role 'admin' atau 'kasir'). JANGAN pakai onclick/onsubmit inline, JANGAN pakai style inline. Endpoint: products.index, products.tambah, products.ubah, products.hapus (POST), products.stok, products.stok_masuk (POST), products.stok_keluar (POST), products.stok_sesuaikan (POST).
+
+### FILE: templates/products.html
+Judul "Produk". Form cari GET (input q, select kategori dari `categories`, tombol Cari). Tombol "Tambah Produk" (hanya admin) ke products.tambah. Tabel produk dalam .table-wrap: kolom Foto (kotak .thumb berisi huruf pertama nama), SKU, Nama, Kategori, Harga Beli (rupiah), Harga Jual (rupiah), Stok (angka + badge "Menipis" bila stock <= min_stock, "Habis" bila 0), Aksi (Ubah + form POST Hapus dengan data-confirm, hanya admin). Variabel: products (list dict id/sku/name/category/buy_price/sell_price/min_stock/stock), categories, q, kategori.
+
+### FILE: templates/product_form.html
+Judul "Tambah Produk" bila mode=='tambah', "Ubah Produk" bila mode=='ubah'. Form POST ke endpoint yang sama (tambah atau ubah). Field: sku (hanya mode tambah; bila ubah tampilkan sebagai teks saja), name, category, buy_price, sell_price, min_stock. Nilai awal: form.get('nama_field') bila ada, kalau tidak product['nama_field'] bila product ada, kalau tidak ''. Tombol Simpan + tautan Batal ke products.index. Variabel: mode, product (Row atau None), form (dict/request.form).
+
+### FILE: templates/stock.html
+Judul "Stok Barang". Dua bagian: (1) bila current_user.role == 'admin': tiga form dalam kartu — Stok Masuk (POST stok_masuk: select product_id dari products, qty, note), Stok Keluar (POST stok_keluar: sama), Sesuaikan Stok (POST stok_sesuaikan: select product_id, stok_baru, note). (2) Tabel riwayat pergerakan (movements: created_at, product_name, product_sku, type (tampilkan Masuk/Keluar/Penjualan/Penyesuaian), qty (tampilkan +angka hijau untuk positif, -angka merah untuk negatif), note, user_name). Variabel: movements, products (list dict id/sku/name/category/min_stock/stock).

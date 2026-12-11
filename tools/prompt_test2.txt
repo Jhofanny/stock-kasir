@@ -1,0 +1,12 @@
+Tulis 3 file tes pytest untuk aplikasi kasir+stok toko kecil (Flask). Kembalikan KODE SAJA, tanpa penjelasan, dengan format: tiap file diawali baris `### FILE: tests/nama.py` lalu blok kode (```python ... ```).
+
+Konteks: fixture dari tests/conftest.py sudah ada: `app`, `client`, helper `login(client, username, password)`. `models.current_stock(conn, product_id)` menghitung SUM stock_movements. Stok masuk POST /produk/stok/masuk (product_id, qty, note); keluar POST /produk/stok/keluar; sesuaikan POST /produk/stok/sesuaikan (product_id, stok_baru, note). Checkout POST /kasir/checkout JSON {items: [{product_id, qty}], discount, paid} -> JSON ok/sale_id/invoice/total/paid/change atau error 400. Laporan: GET /laporan/?tanggal=YYYY-MM-DD, GET /laporan/harian, GET /laporan/stok-menipis (admin saja). Helper di tiap file: buat produk langsung via sqlite3 ke DB tes (insert products + commit) atau lewat POST tambah produk; buat stok lewat POST stok/masuk sebagai admin. DB tes di app.config['DATABASE'].
+
+### FILE: tests/test_stock.py
+Login admin. Tes: (1) stok masuk 10 -> current_stock 10 dan riwayat di GET /produk/stok berisi movement. (2) stok keluar 4 -> current_stock 6. (3) stok keluar melebihi stok -> gagal, stok tetap. (4) sesuaikan stok ke 3 dari 6 -> current_stock 3 dan ada movement type adjust. (5) kasir TIDAK boleh stok masuk (redirect 302 / akses ditolak, stok tetap).
+
+### FILE: tests/test_pos.py
+Siapkan produk dengan stok 10 (harga jual 5000). Tes: (1) checkout 2 item tunai 10000 -> JSON ok true, total 10000, change 0, stok jadi 8. (2) checkout dengan diskon 2000 + bayar 10000 untuk 2 item (total 8000) -> change 2000. (3) checkout bayar kurang -> 400 dan stok tetap 10. (4) checkout qty melebihi stok -> 400 dan stok tetap 10 (ATOMIK: tidak ada sale baru — cek jumlah sales tetap). (5) checkout 2 item lalu cek GET /kasir/struk/<sale_id> 200 berisi nomor invoice. (6) kasir boleh checkout (login kasir -> ok true).
+
+### FILE: tests/test_reports.py
+Siapkan: produk A stok 20 (beli 4000 jual 5000, min_stock 5), produk B stok 2 (beli 1000 jual 2000, min_stock 5). Lakukan 1 checkout produk A 4x (total 20000, laba 4000) sebagai admin hari ini. Tes: (1) GET /laporan/?tanggal=<hari ini WIB> 200 berisi total 20000 dan laba 4000. (2) GET /laporan/harian 200 berisi tanggal hari ini. (3) GET /laporan/stok-menipis 200 berisi produk B (stok 2 <= min 5) dan TIDAK berisi produk A. (4) kasir GET /laporan/ -> redirect 302.

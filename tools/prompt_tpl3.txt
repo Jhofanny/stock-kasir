@@ -1,0 +1,19 @@
+Tulis 4 template Jinja2 untuk aplikasi kasir+stok toko kecil (Flask). Kembalikan KODE SAJA, tanpa penjelasan, dengan format: tiap file diawali baris `### FILE: templates/nama.html` lalu blok kode (```html ... ```).
+
+Konteks: semua extends "base.html" kecuali receipt.html (mandiri, siap cetak). Filter Jinja `rupiah` tersedia. JANGAN pakai onclick/onsubmit inline, JANGAN pakai style inline. app.js menangani keranjang POS (elemen #pos-app, #cart-items, #cart-subtotal, #cart-total, #discount, #paid, #change, #btn-checkout, #pos-error, #pos-success).
+
+### FILE: templates/pos.html
+Judul "Kasir". Elemen #pos-app berisi: form cari GET (input q), grid kartu produk (tiap kartu class .product-card dengan data-id, data-name, data-price, menampilkan .thumb huruf awal, nama, harga rupiah, stok). Panel keranjang: #cart-items (akan diisi JS), subtotal #cart-subtotal, input diskon Rp #discount, total #cart-total, input bayar tunai #paid, kembalian #change, tombol #btn-checkout "Bayar", area #pos-error dan #pos-success. Variabel: products (list dict lengkap produk: id/sku/name/category/sell_price/stock_cache), q.
+
+### FILE: templates/receipt.html
+Halaman mandiri (TIDAK extends base), siap cetak. Kartu .receipt: judul "KasirStok", invoice sale['invoice'], tanggal sale['created_at'], kasir sale['kasir'], garis dashed, daftar items (name, qty x price, line_total), subtotal, diskon, total, dibayar, kembalian (pakai rupiah), "Terima kasih". Tombol "Cetak" (window.print() via app.js? gunakan button dengan id="btn-print" — app.js akan menangani; JANGAN onclick inline) dan tautan "Kembali ke Kasir". Variabel: sale (dict), items (list dict name/price/qty/line_total).
+
+### FILE: templates/transactions.html
+Judul "Riwayat Transaksi". Tabel sales (invoice, created_at, kasir, total, tautan Detail ?id=...). Bila sale tidak None: kartu detail transaksi (invoice, tanggal, kasir, subtotal, diskon, total, dibayar, kembalian + tabel items name/qty/price/line_total + tautan Lihat Struk). Variabel: sales (list dict), sale (dict atau None), items (list dict).
+
+### FILE: templates/reports.html
+Judul "Laporan". Tab tautan: Ringkasan (/laporan/), Harian (/laporan/harian), Stok Menipis (/laporan/stok-menipis). Tiga mode:
+- mode=='ringkasan': form pilih tanggal (input date name=tanggal, value=tanggal), 4 kartu: Jumlah Transaksi (jumlah_transaksi), Total Penjualan (total_penjualan rupiah), Total Item (total_item), Laba Kotor (laba_kotor rupiah). Tabel top_produk (name, qty).
+- mode=='harian': tabel harian_rows (tanggal, jumlah_transaksi, total_penjualan rupiah, laba_kotor rupiah).
+- mode=='menipis': tabel produk (name, stock_cache, min_stock, kebutuhan) dengan badge peringatan.
+Variabel sesuai mode di atas.

@@ -1,0 +1,17 @@
+Tulis file Python `app.py` untuk aplikasi kasir+stok toko kecil (Flask 3.1, SQLite). Kembalikan KODE SAJA dalam satu blok ```python, tanpa penjelasan.
+
+Konteks (modul `models` sudah ada, JANGAN tulis ulang isinya, cukup import):
+- models.init_db(db_path), models.get_db(), models.close_db(e), models.verify_user(conn, username, password), models.current_stock(conn, product_id), models.now_wib().
+- models.get_db() membaca app.config['DATABASE'] (boleh path relatif terhadap instance_path).
+
+Yang harus ada di app.py:
+- create_app(db_path=None): Flask factory. config: SECRET_KEY dari env KASIRSTOK_SECRET atau 'dev-kasirstok-rahasia', DATABASE = db_path atau 'kasirstok.db'. Panggil models.init_db saat factory jalan. Daftarkan blueprint: products (dari routes_products), pos (dari routes_pos), reports (dari routes_reports). app.teardown_appcontext(models.close_db). Jinja filter `rupiah`: format integer jadi "Rp 12.500" (titik ribuan, tanpa desimal).
+- Decorator login_required (session['user_id'] wajib ada, kalau tidak redirect ke /login dengan flash "Silakan login dulu"), role_required(role) (cek session['role'] == role, kalau tidak flash "Akses ditolak" + redirect dashboard).
+- Route GET / : redirect ke /dashboard.
+- Route /login (GET tampilkan login.html; POST: ambil username/password, models.verify_user; sukses -> session user_id/username/role/name + redirect dashboard; gagal -> flash error + render ulang).
+- Route /logout (POST): bersihkan session, redirect /login.
+- Route /dashboard (GET, login wajib): hitung dan kirim ke dashboard.html: penjualan hari ini (total Rp + jumlah transaksi dari sales hari ini), jumlah produk stok menipis (stock_cache <= min_stock), 5 produk terlaris 7 hari terakhir (dari sale_items join sales), 5 transaksi terakhir (sales terbaru).
+- context processor: sediakan current_user (dict dari session atau None) ke semua template.
+- if __name__ == '__main__': jalankan create_app() di host 127.0.0.1 port 5000 debug True.
+
+Aturan: tanpa inline SQL aneh, pakai models.get_db(). Semua tanggal bandingkan dengan substr(created_at,1,10) = tanggal WIB hari ini (models.now_wib()[:10]).

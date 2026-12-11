@@ -1,0 +1,12 @@
+Tulis 3 file tes pytest untuk aplikasi kasir+stok toko kecil (Flask). Kembalikan KODE SAJA, tanpa penjelasan, dengan format: tiap file diawali baris `### FILE: tests/nama.py` lalu blok kode (```python ... ```).
+
+Konteks: app factory `create_app(db_path)` dari `app.py`; `models.create_user(conn, username, password, role, name)`; login via POST /login (username/password) lalu session cookie ikut di client. Buat fixture di conftest.py: `app` (tmp_path/kasirstok.db, TESTING True, SECRET_KEY 'tes'), `client` (app.test_client()), dan user demo dibuat dengan koneksi sqlite3 langsung + models.create_user + commit: admin/admin123 (admin), kasir/kasir123 (kasir). Helper `login(client, username, password)` (POST /login, follow_redirects False, kembalikan response).
+
+### FILE: tests/conftest.py
+Isi seperti konteks di atas. Tambah fixture `seeded_client` yang sudah login sebagai admin? Tidak — cukup `client` + helper login. Pastikan tiap tes pakai DB baru (tmp_path).
+
+### FILE: tests/test_auth.py
+Tes: (1) GET /login 200 dan berisi "KasirStok". (2) GET /dashboard tanpa login -> redirect 302 ke /login. (3) Login username/password salah -> tetap di /login (200) dan flash error terlihat. (4) Login admin benar -> redirect 302 ke /dashboard, lalu GET /dashboard 200. (5) Login kasir benar -> 200 dashboard, tapi GET /laporan/ -> redirect (302) karena bukan admin.
+
+### FILE: tests/test_products.py
+Login admin dulu di tiap tes (helper). Tes: (1) tambah produk valid via POST /produk/tambah -> redirect 302, produk muncul di GET /produk/ dan stok 0. (2) tambah produk harga jual 0 -> gagal (tetap 200, produk tidak ada di daftar). (3) tambah produk SKU duplikat -> gagal, jumlah produk tetap. (4) ubah produk via POST /produk/<id>/ubah (ganti harga jual) -> berubah. (5) hapus produk yang belum terjual -> hilang dari daftar. (6) cari produk ?q=beras -> hanya produk cocok yang muncul.

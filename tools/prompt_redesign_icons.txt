@@ -1,0 +1,22 @@
+Buatkan satu set ikon SVG inline (satu file, hanya kode SVG, tanpa penjelasan) untuk aplikasi kasir toko kelontong "KasirStok".
+
+GAYA: line icon, stroke 1.8, ujung membulat (stroke-linecap="round", stroke-linejoin="round"), viewBox 0 0 24 24, fill="none", stroke="currentColor", ukuran 24x24. Sederhana, tebal, mudah dibaca di ukuran kecil. TANPA emoji, TANPA warna di dalam SVG (warna diatur dari CSS via currentColor).
+
+IKON YANG DIBUTUHKAN (beri komentar HTML singkat sebelum tiap ikon):
+1. logo keranjang belanja (untuk logo KasirStok — keranjang dengan struk/kertas kecil)
+2. dashboard (grid 4 kotak)
+3. kasir (mesin kasir / kalkulator dengan tombol)
+4. produk (kotak kardus)
+5. stok (tumpukan 3 kotak / gudang)
+6. transaksi (struk dengan garis)
+7. laporan (grafik batang)
+8. keluar/logout (pintu dengan panah)
+9. kategori Sembako (karung beras / kantong gandum)
+10. kategori Minuman (botol)
+11. kategori Camilan (kue kering / biskuit bulat dengan gigitan)
+12. kategori ATK (pulpen)
+13. kategori umum/default (kotak)
+14. pencarian (kaca pembesar)
+15. tambah (tanda plus dalam lingkaran)
+
+Aturan: setiap ikon HARUS dalam <svg ...>...</svg> lengkap dan valid. Jangan pakai path yang terlalu rumit; utamakan bentuk yang langsung dikenali. Kembalikan HANYA kode SVG-nya.

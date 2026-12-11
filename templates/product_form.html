@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'tambah' %}Tambah Produk{% else %}Ubah Produk{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{% if mode == 'tambah' %}Tambah Produk{% else %}Ubah Produk{% endif %}</h1>
+  <p class="page-sub">{% if mode == 'tambah' %}Isi detail produk baru untuk toko.{% else %}Ubah detail produk ini.{% endif %}</p>
+</div>
+
+<form method="post" action="{% if mode == 'tambah' %}{{ url_for('products.tambah') }}{% else %}{{ url_for('products.ubah', pid=product.id) }}{% endif %}">
+  <div class="form-group">
+    <label for="sku">SKU</label>
+    {% if mode == 'tambah' %}
+    <input type="text" id="sku" name="sku" value="{{ form.get('sku', product.sku if product else '') }}" required>
+    {% else %}
+    <p class="form-static">{{ product.sku }}</p>
+    {% endif %}
+  </div>
+
+  <div class="form-group">
+    <label for="name">Nama</label>
+    <input type="text" id="name" name="name" value="{{ form.get('name', product.name if product else '') }}" required>
+  </div>
+
+  <div class="form-group">
+    <label for="category">Kategori</label>
+    <input type="text" id="category" name="category" value="{{ form.get('category', product.category if product else '') }}" list="kategori-list">
+    <datalist id="kategori-list">
+      <option value="Sembako"></option>
+      <option value="Minuman"></option>
+      <option value="Camilan"></option>
+      <option value="ATK"></option>
+    </datalist>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="buy_price">Harga Beli</label>
+      <input type="number" id="buy_price" name="buy_price" value="{{ form.get('buy_price', product.buy_price if product else '') }}" min="0" required>
+    </div>
+    <div class="form-group">
+      <label for="sell_price">Harga Jual</label>
+      <input type="number" id="sell_price" name="sell_price" value="{{ form.get('sell_price', product.sell_price if product else '') }}" min="0" required>
+    </div>
+    <div class="form-group">
+      <label for="min_stock">Stok Minimum</label>
+      <input type="number" id="min_stock" name="min_stock" value="{{ form.get('min_stock', product.min_stock if product else '') }}" min="0" required>
+    </div>
+  </div>
+
+  <div class="row">
+    <button type="submit" class="btn btn-primary">Simpan</button>
+    <a href="{{ url_for('products.index') }}" class="btn">Batal</a>
+  </div>
+</form>
+{% endblock %}

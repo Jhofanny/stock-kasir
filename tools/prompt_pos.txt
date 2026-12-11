@@ -1,0 +1,19 @@
+Tulis file Python `routes_pos.py` untuk aplikasi kasir+stok toko kecil (Flask 3.1, SQLite). Kembalikan KODE SAJA dalam satu blok ```python, tanpa penjelasan.
+
+Konteks: modul `models` sudah ada dengan fungsi: get_db(), current_stock(conn, product_id) -> int, record_movement(conn, product_id, type, qty, note, ref_id, user_id) (TANPA commit), next_invoice(conn) -> str, now_wib(). Di `app.py` sudah ada decorator login_required — import dari app: `from app import login_required`. JANGAN tulis ulang decorator itu.
+
+Blueprint: `pos = Blueprint('pos', __name__, url_prefix='/kasir')`.
+
+Route yang harus ada:
+- GET / (login wajib, role admin/kasir): tampilkan pos.html dengan daftar produk yang stoknya > 0 (pakai stock_cache > 0), dukung ?q= cari nama/SKU.
+- POST /checkout (login wajib, role admin/kasir, terima JSON): body {items: [{product_id, qty}], discount, paid}. Semua dalam SATU transaksi DB atomik:
+  1. conn.execute("BEGIN IMMEDIATE").
+  2. Validasi: items tidak kosong; tiap qty int > 0; produk ada; current_stock >= qty (kalau kurang -> rollback + JSON 400 {"ok": false, "error": "..."}); discount int, 0 <= discount < subtotal; paid int >= total.
+  3. subtotal = sum(price*qty) pakai sell_price saat ini; total = subtotal - discount; change = paid - total.
+  4. Insert sales (invoice dari next_invoice, cashier_id dari session), insert sale_items (snapshot name + price), record_movement tiap item type 'sale' qty negatif ref_id=sale_id.
+  5. conn.commit(); kembalikan JSON {"ok": true, "sale_id": ..., "invoice": ..., "total": ..., "paid": ..., "change": ...}.
+  6. Bila ada error apa pun: conn.rollback() lalu JSON 400 {"ok": false, "error": pesan}.
+- GET /struk/<int:sale_id> (login wajib): ambil sale + sale_items + nama kasir, tampilkan receipt.html (struk siap cetak).
+- GET /transaksi (login wajib): daftar transaksi terbaru (50 terakhir) + bila ada ?id= tampilkan detail transaksi itu (sale + items). Template transactions.html.
+
+Aturan: JANGAN kurangi stok di luar transaksi checkout. JANGAN pakai float untuk uang (semua int). Tanggapi JSON yang tidak valid dengan 400 {"ok": false, "error": "Data tidak valid"}.

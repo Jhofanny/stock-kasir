@@ -1,0 +1,17 @@
+Tulis file Python `routes_products.py` untuk aplikasi kasir+stok toko kecil (Flask 3.1, SQLite). Kembalikan KODE SAJA dalam satu blok ```python, tanpa penjelasan.
+
+Konteks: modul `models` sudah ada dengan fungsi: get_db(), current_stock(conn, product_id) -> int, record_movement(conn, product_id, type, qty, note, ref_id, user_id) (insert movement + update stock_cache, TANPA commit), now_wib(). Di `app.py` sudah ada decorator login_required dan role_required('admin') — import dari app: `from app import login_required, role_required`. JANGAN tulis ulang decorator itu.
+
+Blueprint: `products = Blueprint('products', __name__, url_prefix='/produk')`.
+
+Route yang harus ada:
+- GET / (login wajib, semua role): daftar produk. Dukung ?q= (cari nama/SKU pakai LIKE) dan ?kategori= (filter). Kirim products.html dengan daftar produk + daftar kategori unik.
+- GET/POST /tambah (admin saja): form tambah produk (sku, name, category, buy_price, sell_price, min_stock). Validasi: semua wajib, buy_price >= 0, sell_price > 0. SKU duplikat -> flash error. Sukses -> insert + flash + redirect ke daftar.
+- GET/POST /<int:pid>/ubah (admin saja): form edit produk (field sama, SKU tidak bisa diubah). Sukses -> update + flash + redirect.
+- POST /<int:pid>/hapus (admin saja): hapus produk HANYA bila belum pernah terjual (cek sale_items); kalau sudah pernah terjual -> flash error, jangan hapus. Sukses -> hapus + flash.
+- GET /stok (login wajib, semua role): tampilkan stock.html — riwayat 50 pergerakan terakhir (join products + users, urut terbaru), daftar produk + stok saat ini (pakai current_stock), dan form stok (hanya admin yang melihat form).
+- POST /stok/masuk (admin): form product_id, qty (>0), note. record_movement type 'in' qty positif, commit, flash sukses.
+- POST /stok/keluar (admin): form product_id, qty (>0), note. Tolak bila qty > current_stock (flash error, stok tidak berubah). record_movement type 'out' qty negatif, commit.
+- POST /stok/sesuaikan (admin): form product_id, stok_baru (>=0), note. Hitung selisih = stok_baru - current_stock; bila selisih 0 -> flash info tanpa perubahan; bila tidak 0 -> record_movement type 'adjust' qty=selisih, commit.
+
+Aturan: semua POST yang mengubah data wajib commit SETELAH record_movement; bila error, rollback + flash error. Harga dan qty dikonversi ke int dengan try/except (input bukan angka -> flash error). Template: products.html, product_form.html (dipakai tambah + ubah), stock.html.

@@ -1,0 +1,22 @@
+Tulis file Python `seed.py` untuk aplikasi kasir+stok toko kecil (Flask + SQLite). Kembalikan KODE SAJA dalam satu blok ```python, tanpa penjelasan.
+
+Konteks: modul `models` sudah ada dengan fungsi: init_db(db_path), create_user(conn, username, password, role, name), record_movement(conn, product_id, type, qty, note, ref_id, user_id) (TANPA commit), next_invoice(conn), now_wib(). Jalankan sebagai `python seed.py [path_db]` (default: instance/kasirstok.db).
+
+Fungsi seed(db_path):
+- init_db(db_path), buka koneksi sqlite3 (row_factory sqlite3.Row).
+- Bila tabel users sudah ada isinya, cetak "Database sudah berisi data, lewati seeding." dan berhenti (jangan duplikat).
+- Buat 2 user: admin/admin123 (role admin, nama "Admin Toko"), kasir/kasir123 (role kasir, nama "Kasir Satu").
+- Buat 12 produk (sku PRD-001 s.d. PRD-012) dengan kategori Sembako, Minuman, Camilan, ATK:
+  Sembako: Beras Premium 5kg (beli 58000, jual 65000, stok 20, min 5), Gula Pasir 1kg (13000/15000, stok 30, min 10), Minyak Goreng 1L (35000/39000, stok 15, min 5), Mie Instan Goreng (2800/3500, stok 100, min 20), Kopi Bubuk 165g (18000/22000, stok 3, min 5).
+  Minuman: Teh Botol 450ml (4500/5500, stok 40, min 10), Air Mineral 600ml (3000/4000, stok 50, min 15), Susu UHT Coklat 200ml (5000/6500, stok 8, min 10).
+  Camilan: Keripik Singkong 150g (8000/10000, stok 25, min 5), Biskuit Coklat (7000/9000, stok 2, min 5).
+  ATK: Pulpen Hitam (2500/3500, stok 60, min 10), Buku Tulis 38 lembar (4000/5500, stok 35, min 10).
+  Stok awal dimasukkan lewat record_movement type 'in' qty=stok, note 'Stok awal', created_by = id admin. Set juga stock_cache = stok (record_movement sudah mengurusnya).
+- Buat 3 transaksi contoh KEMARIN (tanggal = kemarin WIB): tiap transaksi insert ke sales (invoice via next_invoice — hati-hati: next_invoice menghitung urutan hari INI, jadi untuk transaksi kemarin buat invoice manual format INV-YYYYMMDD-000X dengan tanggal kemarin), insert sale_items, record_movement type 'sale' qty negatif ref_id=sale_id dengan created_at kemarin (update kolom created_at movement dan sales ke tanggal kemarin setelah insert, karena record_movement memakai now_wib()).
+  Transaksi 1: 2x Beras Premium 5kg + 3x Gula Pasir 1kg, diskon 0, dibayar tunai pas.
+  Transaksi 2: 5x Mie Instan Goreng + 2x Teh Botol 450ml, diskon 2000, dibayar 50000.
+  Transaksi 3: 1x Minyak Goreng 1L + 4x Air Mineral 600ml, diskon 0, dibayar 100000.
+  Hitung subtotal/total/change dengan benar (integer).
+- Commit di akhir, cetak ringkasan: jumlah user, produk, transaksi contoh.
+
+Aturan: kode rapi, satu fungsi seed(db_path) + blok if __name__ == '__main__' yang membaca sys.argv[1] bila ada.

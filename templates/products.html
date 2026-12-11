@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Produk{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+{% set cat_map = {'Sembako': 'sembako', 'Minuman': 'minuman', 'Camilan': 'camilan', 'ATK': 'atk'} %}
+<div class="page-head">
+  <h1>Produk</h1>
+  <p class="page-sub">{{ products|length }} produk terdaftar di toko.</p>
+</div>
+
+<form method="get" action="{{ url_for('products.index') }}" class="form-inline">
+  <input type="search" name="q" value="{{ q or '' }}" placeholder="Cari nama produk...">
+  <select name="kategori" aria-label="Kategori">
+    <option value="">Semua Kategori</option>
+    {% for c in categories %}
+    <option value="{{ c }}" {% if c == kategori %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn">{{ icon('cari') }}Cari</button>
+</form>
+
+{% if current_user.role == 'admin' %}
+<p><a href="{{ url_for('products.tambah') }}" class="btn btn-primary">{{ icon('tambah') }}Tambah Produk</a></p>
+{% endif %}
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Produk</th>
+        <th>SKU</th>
+        <th>Kategori</th>
+        <th class="num">Harga Beli</th>
+        <th class="num">Harga Jual</th>
+        <th class="num">Stok</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      {% set cat = cat_map.get(p.category, 'umum') %}
+      <tr>
+        <td>
+          <span class="product-name-cell">
+            <span class="cat-icon cat-{{ cat }}">{{ icon(cat) }}</span>
+            <span><b>{{ p.name }}</b></span>
+          </span>
+        </td>
+        <td class="mono muted">{{ p.sku }}</td>
+        <td><span class="cat-pill cat-{{ cat }}">{{ icon(cat) }}{{ p.category }}</span></td>
+        <td class="num muted">{{ p.buy_price|rupiah }}</td>
+        <td class="num"><span class="money">{{ p.sell_price|rupiah }}</span></td>
+        <td class="num">
+          <b>{{ p.stock }}</b>
+          {% if p.stock == 0 %}
+          <span class="badge badge-danger">Habis</span>
+          {% elif p.stock <= p.min_stock %}
+          <span class="badge badge-warning">Menipis</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="row-actions">
+          {% if current_user.role == 'admin' %}
+          <a href="{{ url_for('products.ubah', pid=p.id) }}" class="btn btn-sm">Ubah</a>
+          <form method="post" action="{{ url_for('products.hapus', pid=p.id) }}" class="form-inline" data-confirm="Hapus produk ini?">
+            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+          </form>
+          {% endif %}
+          </span>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">Tidak ada produk.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

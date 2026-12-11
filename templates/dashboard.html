@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <p class="page-sub">Halo, {{ current_user.name if current_user else 'Kasir' }} — ini ringkasan tokomu hari ini.</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Penjualan hari ini</span>
+      <span class="stat-ic">{{ icon('transaksi') }}</span>
+    </div>
+    <div class="stat-value">{{ today_total | rupiah }}</div>
+    <div class="stat-sub">{{ today_count }} transaksi</div>
+  </div>
+  <div class="stat-card {% if low_stock_count > 0 %}stat-warn{% endif %}">
+    <div class="stat-top">
+      <span class="stat-label">Produk stok menipis</span>
+      <span class="stat-ic">{{ icon('stok') }}</span>
+    </div>
+    <div class="stat-value">{{ low_stock_count }}</div>
+    <div class="stat-sub"><a href="{{ url_for('reports.ringkasan') }}">Lihat laporan stok menipis</a></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Kasir hari ini</span>
+      <span class="stat-ic">{{ icon('kasir') }}</span>
+    </div>
+    <div class="stat-value">{{ current_user.name if current_user else 'Kasir' }}</div>
+    <div class="stat-sub">{{ 'Admin toko' if current_user and current_user.role == 'admin' else 'Shift kasir' }}</div>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Produk terlaris · 7 hari terakhir</h2>
+  </div>
+  {% if top_products %}
+  {% set top_max = top_products[0].total_qty if top_products else 1 %}
+  <ol class="rank-list">
+    {% for p in top_products %}
+    <li class="rank-item">
+      <span class="rank-num">{{ loop.index }}</span>
+      <div class="rank-body">
+        <div class="rank-name">{{ p.name }}</div>
+        <div class="rank-bar"><i style="width: {{ (p.total_qty / top_max * 100)|round(0, 'floor') }}%"></i></div>
+      </div>
+      <span class="rank-qty">{{ p.total_qty }}<small>terjual</small></span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted mb-0">Belum ada transaksi</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Transaksi terakhir</h2>
+    <a href="{{ url_for('pos.transaksi') }}">Lihat semua</a>
+  </div>
+  {% if recent_sales %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>Invoice</th><th>Waktu</th><th class="num">Total</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in recent_sales %}
+      <tr>
+        <td class="mono">{{ s.invoice }}</td>
+        <td class="muted">{{ s.created_at }}</td>
+        <td class="num"><span class="money">{{ s.total | rupiah }}</span></td>
+        <td class="text-right"><a href="{{ url_for('pos.transaksi') }}?id={{ s.id }}">Lihat</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+  {% else %}
+  <p class="muted mb-0">Belum ada transaksi</p>
+  {% endif %}
+</section>
+{% endblock %}

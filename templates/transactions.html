@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Transaksi{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Riwayat Transaksi</h1>
+  <p class="page-sub">Semua penjualan yang tercatat, terbaru di atas.</p>
+</div>
+<div class="table-wrap">
+  <table class="table">
+  <thead>
+    <tr>
+      <th>Invoice</th>
+      <th>Tanggal</th>
+      <th>Kasir</th>
+      <th class="num">Total</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in sales %}
+    <tr>
+      <td class="mono">{{ s.invoice }}</td>
+      <td class="muted">{{ s.created_at }}</td>
+      <td>{{ s.kasir }}</td>
+      <td class="num"><span class="money">{{ s.total|rupiah }}</span></td>
+      <td><a href="?id={{ s.id }}">Detail</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if sale %}
+<div class="detail-card">
+  <h2>Detail Transaksi</h2>
+  <div class="detail-meta">
+    <div><strong>Invoice</strong><br>{{ sale['invoice'] }}</div>
+    <div><strong>Tanggal</strong><br>{{ sale['created_at'] }}</div>
+    <div><strong>Kasir</strong><br>{{ sale['kasir'] }}</div>
+    <div><strong>Subtotal</strong><br>{{ sale['subtotal']|rupiah }}</div>
+    <div><strong>Diskon</strong><br>{{ sale['discount']|rupiah }}</div>
+    <div><strong>Total</strong><br><b>{{ sale['total']|rupiah }}</b></div>
+    <div><strong>Dibayar</strong><br>{{ sale['paid']|rupiah }}</div>
+    <div><strong>Kembalian</strong><br>{{ sale['change']|rupiah }}</div>
+  </div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Produk</th>
+        <th class="num">Qty</th>
+        <th class="num">Harga</th>
+        <th class="num">Line Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+      <tr>
+        <td><b>{{ it.name }}</b></td>
+        <td class="num">{{ it.qty }}</td>
+        <td class="num">{{ it.price|rupiah }}</td>
+        <td class="num"><span class="money">{{ it.line_total|rupiah }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+  <p style="margin-top: 14px"><a href="{{ url_for('pos.struk', sale_id=sale['id']) }}" class="btn">Lihat Struk</a></p>
+</div>
+{% endif %}
+{% endblock %}

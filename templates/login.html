@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk - KasirStok</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <meta name="theme-color" content="#17252D">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KasirStok">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+</head>
+<body class="login-page">
+  {% from "_icons.html" import icon %}
+  <div class="login-split">
+    <div class="login-brand">
+      <div class="brand">
+        <span class="brand-mark">{{ icon('logo') }}</span>
+        <span>
+          <span class="brand-name">KasirStok</span>
+          <span class="brand-sub">Kasir &amp; stok toko</span>
+        </span>
+      </div>
+      <h1>Kasir cepat, stok selalu ketahuan.</h1>
+      <p class="lead">Satu tempat untuk jualan di kasir, mencatat barang masuk-keluar, dan melihat laporan harian toko.</p>
+      <ul class="login-points">
+        <li>{{ icon('kasir') }}Kasir dengan keranjang, diskon, dan kembalian otomatis</li>
+        <li>{{ icon('stok') }}Stok tercatat rapi lewat buku pergerakan barang</li>
+        <li>{{ icon('laporan') }}Laporan harian dan laba kotor siap dibaca</li>
+      </ul>
+    </div>
+    <div class="login-card">
+      <h1>Masuk ke toko</h1>
+      <p class="subtitle">Pakai akun kasir atau admin yang sudah dibuat.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      <form method="post" action="/login" class="login-form">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required autocomplete="username">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+        <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+      </form>
+      <div class="demo-accounts">
+        <p>Akun demo:</p>
+        <p><code>admin</code> / <code>KEWjpFCVn62E</code> — admin</p>
+        <p><code>kasir</code> / <code>8aDlE1wAf7Fk</code> — kasir</p>
+      </div>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}?v=2" defer></script>
+  <script src="{{ url_for('static', filename='pwa.js') }}?v=1" defer></script>
+</body>
+</html>

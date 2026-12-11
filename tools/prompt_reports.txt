@@ -1,0 +1,12 @@
+Tulis file Python `routes_reports.py` untuk aplikasi kasir+stok toko kecil (Flask 3.1, SQLite). Kembalikan KODE SAJA dalam satu blok ```python, tanpa penjelasan.
+
+Konteks: modul `models` sudah ada dengan fungsi get_db(), now_wib(). Di `app.py` sudah ada decorator login_required dan role_required('admin') — import dari app: `from app import login_required, role_required`. JANGAN tulis ulang decorator itu.
+
+Blueprint: `reports = Blueprint('reports', __name__, url_prefix='/laporan')`. SEMUA route hanya role admin.
+
+Route yang harus ada (semua render reports.html, kecuali /harian yang juga pakai reports.html dengan mode berbeda — kirim variabel `mode`):
+- GET / (admin): ringkasan tanggal ?tanggal= (default hari ini WIB). Hitung: jumlah transaksi hari itu, total penjualan (SUM total), total item terjual, laba kotor = SUM((sale_items.price - products.buy_price) * sale_items.qty) untuk transaksi hari itu (join sale_items -> products pakai buy_price SAAT INI), dan 5 produk terlaris hari itu. Kirim mode='ringkasan'.
+- GET /harian (admin): tabel penjualan per hari 30 hari terakhir: tanggal, jumlah transaksi, total penjualan, laba kotor (rumus sama). Urut tanggal terbaru dulu. Kirim mode='harian'.
+- GET /stok-menipis (admin): daftar produk dengan stock_cache <= min_stock, urut stok terkecil dulu. Sertakan selisih (min_stock - stock_cache) sebagai kebutuhan restok. Kirim mode='menipis'.
+
+Aturan: bila ?tanggal= tidak valid (bukan format YYYY-MM-DD), pakai hari ini. Semua angka uang integer rupiah. Query pakai parameter binding (?), jangan format string ke SQL.

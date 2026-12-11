@@ -1,0 +1,12 @@
+Tulis 3 template Jinja2 untuk aplikasi kasir+stok toko kecil (Flask). Kembalikan KODE SAJA, tanpa penjelasan, dengan format: tiap file diawali baris `### FILE: templates/nama.html` lalu blok kode (```html ... ```).
+
+Konteks umum: semua template extends "base.html" kecuali base.html sendiri. Filter Jinja `rupiah` tersedia (format "Rp 12.500"). Variabel `current_user` tersedia (dict id/username/role/name atau None). Endpoint: dashboard, login, logout (POST), pos.index, pos.transaksi, products.index, products.stok, reports.ringkasan. File CSS: url_for('static', filename='style.css'). JANGAN pakai onclick/onsubmit inline, JANGAN pakai style inline.
+
+### FILE: templates/base.html
+Layout: sidebar kiri (logo "KasirStok", nav: Dashboard, Kasir, Produk, Stok, Transaksi, Laporan, form POST Keluar) + <main> dengan blok {% block content %}. Tampilkan flash message (get_flashed_messages with_categories=true) di atas konten. Judul halaman dinamis via {% block title %}. Sertakan <meta viewport>, link style.css, dan script app.js (defer) di akhir body.
+
+### FILE: templates/login.html
+TIDAK extends base (halaman mandiri). Kartu login tengah: logo KasirStok, form POST ke /login (username, password, tombol Masuk). Tampilkan flash error bila ada. Tulis akun demo di bawah form: admin/admin123 dan kasir/kasir123.
+
+### FILE: templates/dashboard.html
+Extends base. Judul "Dashboard". 3 kartu statistik: Penjualan Hari Ini (today_total + today_count transaksi), Produk Stok Menipis (low_stock_count, tautan ke laporan stok menipis), dan kartu sambutan (nama kasir + tanggal hari ini WIB — pakai "now" dari template? cukup tampilkan nama current_user). Tabel 5 produk terlaris 7 hari terakhir (top_products: name, total_qty). Tabel 5 transaksi terakhir (recent_sales: invoice, created_at, total, tautan Lihat ke /kasir/transaksi?id=...). Bila tidak ada data, tampilkan "Belum ada transaksi".

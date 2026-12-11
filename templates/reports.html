@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Laporan{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-head">
+  <h1>Laporan</h1>
+  <p class="page-sub">Ringkasan penjualan, laporan harian, dan stok yang perlu dibeli lagi.</p>
+</div>
+<nav class="tabs">
+  <a href="{{ url_for('reports.ringkasan') }}" class="{% if mode == 'ringkasan' %}active{% endif %}">Ringkasan</a>
+  <a href="{{ url_for('reports.harian') }}" class="{% if mode == 'harian' %}active{% endif %}">Harian</a>
+  <a href="{{ url_for('reports.stok_menipis') }}" class="{% if mode == 'menipis' %}active{% endif %}">Stok Menipis</a>
+</nav>
+
+{% if mode == 'ringkasan' %}
+<form method="get" action="{{ url_for('reports.ringkasan') }}" class="filter-form">
+  <div class="form-group">
+    <label for="tanggal">Tanggal</label>
+    <input type="date" id="tanggal" name="tanggal" value="{{ tanggal }}">
+  </div>
+  <button type="submit" class="btn">Tampilkan</button>
+</form>
+<div class="summary-cards">
+  <div class="card">
+    <span class="card-icon">{{ icon('transaksi') }}</span>
+    <div class="card-label">Jumlah transaksi</div>
+    <div class="card-value">{{ jumlah_transaksi }}</div>
+  </div>
+  <div class="card">
+    <span class="card-icon">{{ icon('kasir') }}</span>
+    <div class="card-label">Total penjualan</div>
+    <div class="card-value money">{{ total_penjualan|rupiah }}</div>
+  </div>
+  <div class="card">
+    <span class="card-icon">{{ icon('produk') }}</span>
+    <div class="card-label">Total item terjual</div>
+    <div class="card-value">{{ total_item }}</div>
+  </div>
+  <div class="card">
+    <span class="card-icon">{{ icon('laporan') }}</span>
+    <div class="card-label">Laba kotor</div>
+    <div class="card-value money">{{ laba_kotor|rupiah }}</div>
+  </div>
+</div>
+<div class="table-wrap">
+  <table class="table">
+  <thead>
+    <tr>
+      <th>Produk</th>
+      <th class="num">Qty terjual</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in top_produk %}
+    <tr>
+      <td><b>{{ p.name }}</b></td>
+      <td class="num">{{ p.qty }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% elif mode == 'harian' %}
+<div class="table-wrap">
+  <table class="table">
+  <thead>
+    <tr>
+      <th>Tanggal</th>
+      <th class="num">Jumlah transaksi</th>
+      <th class="num">Total penjualan</th>
+      <th class="num">Laba kotor</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in harian_rows %}
+    <tr>
+      <td class="mono">{{ r.tanggal }}</td>
+      <td class="num">{{ r.jumlah_transaksi }}</td>
+      <td class="num"><span class="money">{{ r.total_penjualan|rupiah }}</span></td>
+      <td class="num"><span class="money">{{ r.laba_kotor|rupiah }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% elif mode == 'menipis' %}
+<div class="table-wrap">
+  <table class="table">
+  <thead>
+    <tr>
+      <th>Produk</th>
+      <th class="num">Stok</th>
+      <th class="num">Min. stok</th>
+      <th class="num">Kebutuhan</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in produk %}
+    <tr>
+      <td><b>{{ p.name }}</b></td>
+      <td class="num"><b>{{ p.stock_cache }}</b></td>
+      <td class="num muted">{{ p.min_stock }}</td>
+      <td class="num">{{ p.kebutuhan }}</td>
+      <td><span class="badge badge-warning">Menipis</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

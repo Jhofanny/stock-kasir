@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Struk {{ sale['invoice'] }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <meta name="theme-color" content="#17252D">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+</head>
+<body class="receipt-page">
+  <div class="receipt-wrap">
+    <div class="receipt">
+      <h2 class="receipt-title">KasirStok</h2>
+      <p class="receipt-shop-sub">Kasir &amp; stok toko</p>
+      <div class="receipt-meta">
+        <div><span>Invoice</span><span class="mono">{{ sale['invoice'] }}</span></div>
+        <div><span>Tanggal</span><span>{{ sale['created_at'] }}</span></div>
+        <div><span>Kasir</span><span>{{ sale['kasir'] }}</span></div>
+      </div>
+      <hr class="dashed">
+      <div class="receipt-items">
+        {% for it in items %}
+        <div class="receipt-item">
+          <div class="receipt-item-name">{{ it.name }}</div>
+          <div class="receipt-item-detail">{{ it.qty }} x {{ it.price|rupiah }} = {{ it.line_total|rupiah }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <hr class="dashed">
+      <div class="receipt-row"><span>Subtotal</span><span>{{ sale['subtotal']|rupiah }}</span></div>
+      <div class="receipt-row"><span>Diskon</span><span>{{ sale['discount']|rupiah }}</span></div>
+      <div class="receipt-row grand"><span>Total</span><span>{{ sale['total']|rupiah }}</span></div>
+      <div class="receipt-row"><span>Dibayar</span><span>{{ sale['paid']|rupiah }}</span></div>
+      <div class="receipt-row"><span>Kembalian</span><span>{{ sale['change']|rupiah }}</span></div>
+      <hr class="dashed">
+      <p class="receipt-thanks">Terima kasih sudah berbelanja</p>
+      <div class="receipt-actions">
+        <button id="btn-print" type="button" class="btn btn-primary">Cetak</button>
+        <a href="{{ url_for('pos.index') }}" class="btn">Kembali ke Kasir</a>
+      </div>
+    </div>
+  </div>
+<script src="{{ url_for('static', filename='app.js') }}?v=2" defer></script>
+</body>
+</html>

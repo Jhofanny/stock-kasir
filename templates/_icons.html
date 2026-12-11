@@ -1,0 +1,102 @@
+{# Ikon garis hasil DeepSeek (r1-icons) — satu set, stroke currentColor. #}
+{% macro icon(name) %}
+{% if name == 'logo' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h7.7a1.5 1.5 0 0 0 1.4-1l2-6.3H6"/>
+  <circle cx="9.5" cy="19" r="1.2"/>
+  <circle cx="17" cy="19" r="1.2"/>
+  <path d="M14 3h4v6l-1-.8L16 9l-1-.8L14 9z"/>
+</svg>
+{% elif name == 'dashboard' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/>
+  <rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/>
+  <rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/>
+  <rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/>
+</svg>
+{% elif name == 'kasir' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="5" y="2.5" width="14" height="19" rx="2"/>
+  <path d="M8 6h8"/>
+  <path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/>
+  <path d="M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01"/>
+  <path d="M8.5 17h7"/>
+</svg>
+{% elif name == 'produk' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/>
+  <path d="M3 7.5L12 12l9-4.5"/>
+  <path d="M12 12v9"/>
+</svg>
+{% elif name == 'stok' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3.5" y="14" width="8" height="6.5" rx="0.8"/>
+  <rect x="12.5" y="14" width="8" height="6.5" rx="0.8"/>
+  <rect x="8" y="6.5" width="8" height="6.5" rx="0.8"/>
+</svg>
+{% elif name == 'transaksi' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 3h14v16.5l-2.3-1.4-2.4 1.4-2.3-1.4-2.4 1.4L5 19.5z"/>
+  <path d="M8.5 7.5h7"/>
+  <path d="M8.5 11h7"/>
+  <path d="M8.5 14.5h4"/>
+</svg>
+{% elif name == 'laporan' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 20.5h17"/>
+  <rect x="5.5" y="12" width="3" height="6"/>
+  <rect x="10.5" y="8" width="3" height="10"/>
+  <rect x="15.5" y="4.5" width="3" height="13.5"/>
+</svg>
+{% elif name == 'keluar' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M14 3.5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h8"/>
+  <path d="M11 12h9"/>
+  <path d="M17 8.5l3.5 3.5-3.5 3.5"/>
+</svg>
+{% elif name == 'sembako' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 3h8l1.5 2.5L20 8l-1.5 12h-13L4 8l2.5-2.5z"/>
+  <path d="M4.5 8h15"/>
+  <path d="M9 12.5h6"/>
+  <path d="M9 16h6"/>
+</svg>
+{% elif name == 'minuman' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9 2.5h6v3l1.5 2v12a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-12l1.5-2z"/>
+  <path d="M7.5 10h9"/>
+</svg>
+{% elif name == 'camilan' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15.5 3.5a3 3 0 0 0-2.6 4.4A7 7 0 1 0 20.5 15a3 3 0 0 0 2-4.9"/>
+  <path d="M8.5 11h.01M14 13h.01M10 16.5h.01"/>
+</svg>
+{% elif name == 'atk' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15.5 3.5l5 5-8.5 8.5-5.5 1.5-1.5-5.5z"/>
+  <path d="M13 6l5 5"/>
+</svg>
+{% elif name == 'umum' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3.5" y="6.5" width="17" height="13" rx="1.5"/>
+  <path d="M3.5 10.5h17"/>
+  <path d="M12 10.5v9"/>
+</svg>
+{% elif name == 'cari' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="10.5" cy="10.5" r="6.5"/>
+  <path d="M15.5 15.5l4.5 4.5"/>
+</svg>
+{% elif name == 'tambah' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="M12 8v8"/>
+  <path d="M8 12h8"/>
+</svg>
+{% elif name == 'tutup' %}
+<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 6l12 12"/>
+  <path d="M18 6L6 18"/>
+</svg>
+{% endif %}
+{% endmacro %}

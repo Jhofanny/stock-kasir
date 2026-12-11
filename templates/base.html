@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}KasirStok{% endblock %} - KasirStok</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <meta name="theme-color" content="#17252D">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KasirStok">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+</head>
+<body>
+  {% from "_icons.html" import icon %}
+  {% if current_user %}
+  <header class="topbar">
+    <button type="button" class="nav-burger" id="nav-burger" aria-label="Buka menu"><span></span><span></span><span></span></button>
+    <span class="topbar-brand"><span class="brand-mark">{{ icon('logo') }}</span><span class="brand-name">KasirStok</span></span>
+    <span class="topbar-role">{{ 'Admin' if current_user.role == 'admin' else 'Kasir' }}</span>
+  </header>
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+  {% endif %}
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">{{ icon('logo') }}</span>
+        <span>
+          <span class="brand-name">KasirStok</span>
+          <span class="brand-sub">Kasir &amp; stok toko</span>
+        </span>
+      </div>
+      <nav class="nav">
+        <span class="nav-label">Operasional</span>
+        <a href="{{ url_for('dashboard') }}" class="{% if request.path in ('/', '/dashboard') %}active{% endif %}">{{ icon('dashboard') }}Dashboard</a>
+        <a href="{{ url_for('pos.index') }}" class="{% if request.path == '/kasir/' %}active{% endif %}">{{ icon('kasir') }}Kasir</a>
+        <a href="{{ url_for('products.index') }}" class="{% if request.path.startswith('/produk') and not request.path.startswith('/produk/stok') %}active{% endif %}">{{ icon('produk') }}Produk</a>
+        <a href="{{ url_for('products.stok') }}" class="{% if request.path.startswith('/produk/stok') %}active{% endif %}">{{ icon('stok') }}Stok</a>
+        <a href="{{ url_for('pos.transaksi') }}" class="{% if request.path == '/kasir/transaksi' %}active{% endif %}">{{ icon('transaksi') }}Transaksi</a>
+        <span class="nav-label">Laporan</span>
+        <a href="{{ url_for('reports.ringkasan') }}" class="{% if request.path.startswith('/laporan') %}active{% endif %}">{{ icon('laporan') }}Laporan</a>
+      </nav>
+      {% if current_user %}
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <span class="avatar">{{ (current_user.name or 'K')[0]|upper }}</span>
+          <span class="who">
+            <b>{{ current_user.name }}</b>
+            <span>{{ 'Admin' if current_user.role == 'admin' else 'Kasir' }}</span>
+          </span>
+        </div>
+        <form method="post" action="{{ url_for('logout') }}" class="logout-form">
+          <button type="submit" class="btn-logout">{{ icon('keluar') }}Keluar</button>
+        </form>
+      </div>
+      {% endif %}
+    </aside>
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}?v=2" defer></script>
+  <script src="{{ url_for('static', filename='nav-drawer.js') }}?v=1" defer></script>
+  <script src="{{ url_for('static', filename='pwa.js') }}?v=1" defer></script>
+</body>
+</html>
