@@ -5,7 +5,7 @@
 // - Halaman & API SELALU dari jaringan: transaksi (checkout dsb.) tidak
 //   pernah di-cache dan tidak pernah dilayani dari cache.
 // - Hanya request GET yang disentuh; POST dibiarkan lewat ke jaringan.
-const CACHE = 'kasirstok-v2'; // naikkan tiap ada perubahan shell agar cache lama dibersihkan saat activate
+const CACHE = 'kasirstok-v3'; // naikkan tiap ada perubahan shell agar cache lama dibersihkan saat activate
 const SHELL = [
   '/login',
   '/static/style.css',

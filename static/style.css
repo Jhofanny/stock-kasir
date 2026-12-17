@@ -1035,6 +1035,181 @@ hr.dashed { border: 0; border-top: 2px dashed var(--line); margin: 12px 0; }
   .receipt { position: absolute; left: 0; top: 0; width: 100%; }
 }
 
+/* ---------- Animasi fungsional (2026-12-18) ----------
+   Prinsip POS: animasi hanya umpan balik, tidak pernah menahan klik
+   berikutnya. Semua gerakan transform/opacity (tanpa layout shift),
+   durasi pendek, stagger dibatasi item awal. Mati total di
+   prefers-reduced-motion (blok di bawah). Tanpa JS halaman tetap utuh:
+   animasi masuk murni CSS. */
+@keyframes ks-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ks-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes ks-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes ks-flash-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ks-row-flash {
+  0% { background-color: var(--accent-soft); }
+  100% { background-color: transparent; }
+}
+@keyframes ks-total-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+@keyframes ks-added-ring {
+  0% { box-shadow: 0 0 0 0 rgba(0, 107, 95, 0.45); }
+  100% { box-shadow: 0 0 0 10px rgba(0, 107, 95, 0); }
+}
+@keyframes ks-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* Kepala halaman + panel masuk halus */
+.page-head, .pos-head { animation: ks-rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.panel, .detail-card, .receipt { animation: ks-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both; }
+.search-form, .filter-form, .tabs { animation: ks-rise 320ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both; }
+
+/* Kartu KPI / ringkasan / aksi stok: stagger */
+.stats-grid .stat-card, .summary-cards .card, .cards .card {
+  animation: ks-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stats-grid .stat-card:nth-child(2), .summary-cards .card:nth-child(2), .cards .card:nth-child(2) { animation-delay: 70ms; }
+.stats-grid .stat-card:nth-child(3), .summary-cards .card:nth-child(3), .cards .card:nth-child(3) { animation-delay: 140ms; }
+.summary-cards .card:nth-child(4), .cards .card:nth-child(4) { animation-delay: 210ms; }
+.summary-cards .card:nth-child(5) { animation-delay: 280ms; }
+.summary-cards .card:nth-child(6) { animation-delay: 350ms; }
+.stat-ic, .card-icon { animation: ks-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both; }
+
+/* Produk terlaris: baris stagger + bar tumbuh (scaleX, bukan width) */
+.rank-item { animation: ks-rise 340ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rank-item:nth-child(2) { animation-delay: 50ms; }
+.rank-item:nth-child(3) { animation-delay: 100ms; }
+.rank-item:nth-child(4) { animation-delay: 150ms; }
+.rank-item:nth-child(5) { animation-delay: 200ms; }
+.rank-item:nth-child(6) { animation-delay: 250ms; }
+.rank-item:nth-child(7) { animation-delay: 300ms; }
+.rank-item:nth-child(8) { animation-delay: 350ms; }
+.rank-bar i { transform-origin: left center; animation: ks-bar-grow 620ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both; }
+
+/* Tabel data: baris awal reveal stagger (dibatasi 8, sisanya langsung) */
+.table tbody tr { animation: ks-rise 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.table tbody tr:nth-child(2) { animation-delay: 30ms; }
+.table tbody tr:nth-child(3) { animation-delay: 60ms; }
+.table tbody tr:nth-child(4) { animation-delay: 90ms; }
+.table tbody tr:nth-child(5) { animation-delay: 120ms; }
+.table tbody tr:nth-child(6) { animation-delay: 150ms; }
+.table tbody tr:nth-child(7) { animation-delay: 180ms; }
+.table tbody tr:nth-child(8) { animation-delay: 210ms; }
+.table tbody tr:nth-child(n+9) { animation: none; }
+.table tbody tr { transition: background var(--ease); }
+
+/* POS: kartu produk masuk stagger terbatas + respons sentuh */
+.product-card {
+  animation: ks-rise 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color var(--ease), box-shadow var(--ease), transform 130ms ease-out;
+}
+.product-card:nth-child(2) { animation-delay: 30ms; }
+.product-card:nth-child(3) { animation-delay: 60ms; }
+.product-card:nth-child(4) { animation-delay: 90ms; }
+.product-card:nth-child(5) { animation-delay: 120ms; }
+.product-card:nth-child(6) { animation-delay: 150ms; }
+.product-card:nth-child(7) { animation-delay: 180ms; }
+.product-card:nth-child(8) { animation-delay: 210ms; }
+.product-card:nth-child(9) { animation-delay: 240ms; }
+.product-card:nth-child(10) { animation-delay: 270ms; }
+.product-card:nth-child(11) { animation-delay: 300ms; }
+.product-card:nth-child(12) { animation-delay: 330ms; }
+.product-card:nth-child(n+13) { animation: none; }
+.product-card:hover { transform: translateY(-2px); }
+.product-card:active { transform: scale(0.965); transition-duration: 60ms; }
+.product-card .cat-icon { transition: transform 160ms ease-out; }
+.product-card:hover .cat-icon { transform: scale(1.07); }
+.product-card.just-added { border-color: var(--accent); animation: ks-added-ring 450ms ease-out; }
+
+/* Keranjang: baris yang berubah menyala, angka qty pop, total pulse.
+   Total tidak bergeser: pulse murni transform scale. */
+.cart-panel { animation: ks-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both; }
+/* Ruang 2 baris item disiapkan: total tidak loncat saat item pertama/kedua masuk */
+.cart-table { min-height: 168px; }
+.cart-table tbody tr.row-flash { animation: ks-row-flash 550ms ease-out; }
+.cart-table .qty-cell span.qty-pop { animation: ks-pop 260ms ease-out; }
+.cart-table td button { transition: background var(--ease), border-color var(--ease), transform 100ms ease-out; }
+.cart-table td button:active { transform: scale(0.88); }
+#total, #subtotal, #change, .float-bar-total { display: inline-block; }
+#total.pulse, .float-bar-total.pulse { animation: ks-total-pulse 280ms ease-out; }
+#change.pulse { animation: ks-total-pulse 280ms ease-out; }
+.error { animation: ks-shake 260ms ease-out; }
+.success { animation: ks-rise 340ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Tombol: tekan terasa */
+.btn, .btn-primary, .btn-amber, .btn-danger, .btn-ghost {
+  transition: background var(--ease), border-color var(--ease), color var(--ease), box-shadow var(--ease), transform 110ms ease-out;
+}
+.btn:active, .btn-primary:active, .btn-amber:active, .btn-danger:active, .btn-ghost:active { transform: scale(0.97); }
+#btn-checkout { transition: background var(--ease), transform 110ms ease-out, box-shadow var(--ease); }
+#btn-checkout:hover { box-shadow: 0 6px 18px rgba(230, 83, 54, 0.35); }
+#btn-checkout:active { transform: scale(0.98); }
+
+/* Flash (toast): masuk dari atas, keluar memudar+naik */
+.flash { animation: ks-flash-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.flash.flash-out { opacity: 0; transform: translateY(-6px); transition: opacity 450ms ease-out, transform 450ms ease-out; }
+
+/* Sidebar: nav geser halus, ikon membesar di item aktif/hover */
+.sidebar { overflow-x: hidden; }
+.sidebar nav a, .sidebar nav button, .btn-logout {
+  transition: background var(--ease), color var(--ease), transform 160ms ease-out;
+}
+.sidebar nav a:hover, .sidebar nav button:hover, .btn-logout:hover { transform: translateX(3px); }
+.sidebar nav a .ic, .sidebar nav button .ic, .btn-logout .ic { transition: transform 160ms ease-out, opacity var(--ease); }
+.sidebar nav a:hover .ic, .sidebar nav a.active .ic { transform: scale(1.14); }
+.brand-mark { transition: transform 200ms ease-out; }
+.brand:hover .brand-mark, .topbar-brand:hover .brand-mark { transform: rotate(-6deg) scale(1.05); }
+
+/* Login: kartu masuk, poin stagger */
+.login-split { animation: ks-rise 440ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.login-points li { animation: ks-rise 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.login-points li:nth-child(1) { animation-delay: 140ms; }
+.login-points li:nth-child(2) { animation-delay: 220ms; }
+.login-points li:nth-child(3) { animation-delay: 300ms; }
+.demo-accounts { animation: ks-rise 360ms ease-out 260ms both; }
+
+/* HP: drawer + bottom sheet + float bar easing lebih halus, burger jadi X */
+@media (max-width: 900px) {
+  .float-bar { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease-out; }
+  .float-bar-btn { transition: background var(--ease), transform 110ms ease-out; }
+  .float-bar-btn:active { transform: scale(0.96); }
+  .cart-backdrop { transition: opacity 260ms ease-out; }
+  #pos-app.cart-open .cart-panel { animation: sheet-up 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes sheet-up {
+    from { transform: translateY(56px); opacity: 0.5; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .cart-close { transition: transform 140ms ease-out, background var(--ease); }
+  .cart-close:active { transform: scale(0.9) rotate(90deg); }
+}
+@media (max-width: 768px) {
+  .sidebar { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .nav-backdrop { transition: opacity 260ms ease-out; }
+  .nav-burger span { transition: transform 240ms ease-out, opacity 180ms ease-out; }
+  body.nav-open .nav-burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  body.nav-open .nav-burger span:nth-child(2) { opacity: 0; }
+  body.nav-open .nav-burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .topbar { animation: ks-flash-in 300ms ease-out both; }
+}
+
 /* ---------- Gerakan ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

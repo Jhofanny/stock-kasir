@@ -11,11 +11,13 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // 3. Flash message auto-hide
+  // 3. Flash message auto-hide (keluar memudar + naik; animasi masuk
+  //    CSS dimatikan dulu agar tidak menimpa transisi keluar)
   document.querySelectorAll('.flash').forEach(function (el) {
     setTimeout(function () {
-      el.style.transition = 'opacity 0.5s';
-      el.style.opacity = '0';
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.classList.add('flash-out');
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
     }, 5000);
   });
@@ -67,7 +69,18 @@ document.addEventListener('DOMContentLoaded', function () {
     return isNaN(v) ? 0 : v;
   }
 
-  function renderCart() {
+  // Umpan balik animasi (transform/opacity saja, tidak menahan klik).
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function pulse(el) {
+    if (!el || reduceMotion) return;
+    el.classList.remove('pulse');
+    void el.offsetWidth;
+    el.classList.add('pulse');
+  }
+  var lastTotalText = totalEl ? totalEl.textContent : null;
+  var lastChangeText = changeEl ? changeEl.textContent : null;
+
+  function renderCart(flashId) {
     if (!cartBody) return;
     cartBody.innerHTML = '';
     var keys = Object.keys(cart);
@@ -92,6 +105,7 @@ document.addEventListener('DOMContentLoaded', function () {
       tdPrice.textContent = rupiah(item.price);
 
       var tdQty = document.createElement('td');
+      tdQty.className = 'qty-cell';
       tdQty.style.whiteSpace = 'nowrap';
 
       var btnMinus = document.createElement('button');
@@ -103,6 +117,10 @@ document.addEventListener('DOMContentLoaded', function () {
       var qtySpan = document.createElement('span');
       qtySpan.textContent = item.qty;
       qtySpan.style.margin = '0 8px';
+      if (flashId != null && String(flashId) === String(id) && !reduceMotion) {
+        tr.classList.add('row-flash');
+        qtySpan.classList.add('qty-pop');
+      }
 
       var btnPlus = document.createElement('button');
       btnPlus.type = 'button';
@@ -134,7 +152,11 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     if (subtotalEl) subtotalEl.textContent = rupiah(getSubtotal());
-    if (totalEl) totalEl.textContent = rupiah(getTotal());
+    if (totalEl) {
+      totalEl.textContent = rupiah(getTotal());
+      if (flashId != null && totalEl.textContent !== lastTotalText) pulse(totalEl);
+      lastTotalText = totalEl.textContent;
+    }
     updateChange();
   }
 
@@ -152,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       cart[id] = { id: id, name: name, price: price, qty: 1 };
     }
-    renderCart();
+    renderCart(id);
   }
 
   // Event delegation untuk produk
@@ -163,6 +185,11 @@ document.addEventListener('DOMContentLoaded', function () {
       var name = card.getAttribute('data-name');
       var price = parseInt(card.getAttribute('data-price'), 10) || 0;
       addToCart(id, name, price);
+      if (!reduceMotion) {
+        card.classList.remove('just-added');
+        void card.offsetWidth;
+        card.classList.add('just-added');
+      }
       return;
     }
 
@@ -179,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function () {
       } else if (action === 'remove') {
         delete cart[pid];
       }
-      renderCart();
+      renderCart(pid);
     }
   });
 
@@ -197,7 +224,11 @@ document.addEventListener('DOMContentLoaded', function () {
       var v = parseInt(raw || '0', 10);
       discountInput.value = raw === '' ? '' : String(v);
       var total = getTotal();
-      if (totalEl) totalEl.textContent = rupiah(total);
+      if (totalEl) {
+        totalEl.textContent = rupiah(total);
+        if (totalEl.textContent !== lastTotalText) pulse(totalEl);
+        lastTotalText = totalEl.textContent;
+      }
       updateChange();
     });
   }
@@ -208,6 +239,8 @@ document.addEventListener('DOMContentLoaded', function () {
       var v = parseInt(raw || '0', 10);
       paidInput.value = raw === '' ? '' : String(v);
       updateChange();
+      if (changeEl && changeEl.textContent !== lastChangeText) pulse(changeEl);
+      if (changeEl) lastChangeText = changeEl.textContent;
     });
   }
 

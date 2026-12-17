@@ -30,7 +30,7 @@ def test_sw_route(client):
     r = client.get("/sw.js")
     assert r.status_code == 200
     assert "application/javascript" in r.content_type
-    assert b"kasirstok-v2" in r.data
+    assert b"kasirstok-v3" in r.data
     assert b"checkout" in r.data  # aturan: transaksi tidak di-cache
 
 

@@ -45,7 +45,15 @@ document.addEventListener('DOMContentLoaded', function () {
     document.body.classList.toggle('float-on', hasItems);
     if (hasItems) {
       countEl.textContent = count + ' item';
-      totalEl.textContent = (totalSrc.textContent || '').trim();
+      var newTotal = (totalSrc.textContent || '').trim();
+      if (totalEl.textContent !== newTotal) {
+        totalEl.textContent = newTotal;
+        if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          totalEl.classList.remove('pulse');
+          void totalEl.offsetWidth;
+          totalEl.classList.add('pulse');
+        }
+      }
     } else {
       closeSheet();
     }
