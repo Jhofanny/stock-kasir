@@ -1210,6 +1210,62 @@ hr.dashed { border: 0; border-top: 2px dashed var(--line); margin: 12px 0; }
   .topbar { animation: ks-flash-in 300ms ease-out both; }
 }
 
+/* ---------- Ambient berkelanjutan (2026-12-18) ----------
+   Desktop terasa diam setelah animasi masuk selesai, jadi panel brand
+   login diberi gerak hidup yang tenang: dua orb gradien bergeser
+   14-16px (9-11 dtk, bolak-balik) + ikon fitur melayang bergantian.
+   Form login TETAP DIAM (tidak mengganggu ketik/klik). Dashboard:
+   ikon KPI melayang sangat pelan, kartu & angka diam. Hanya
+   transform/opacity; orb pakai radial-gradient (tanpa filter blur
+   besar yang membebani GPU). Mati total di reduced-motion di bawah. */
+@keyframes ks-orb-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-16px, 14px) scale(1.08); }
+}
+@keyframes ks-orb-drift-b {
+  from { transform: translate(0, 0) scale(1.05); }
+  to { transform: translate(14px, -12px) scale(1); }
+}
+@keyframes ks-icon-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
+@keyframes ks-icon-float-sm {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
+}
+
+.login-brand { position: relative; overflow: hidden; isolation: isolate; }
+.login-brand::before, .login-brand::after {
+  content: ""; position: absolute; z-index: 0; border-radius: 50%;
+  pointer-events: none;
+}
+.login-brand::before {
+  width: 360px; height: 360px; right: -110px; top: -130px;
+  background: radial-gradient(circle, rgba(0, 178, 150, 0.52) 0%, rgba(0, 178, 150, 0.26) 46%, rgba(0, 178, 150, 0) 70%);
+  animation: ks-orb-drift 9s ease-in-out infinite alternate;
+}
+.login-brand::after {
+  width: 300px; height: 300px; left: -100px; bottom: -120px;
+  background: radial-gradient(circle, rgba(230, 131, 54, 0.38) 0%, rgba(230, 131, 54, 0.18) 46%, rgba(230, 131, 54, 0) 70%);
+  animation: ks-orb-drift-b 11s ease-in-out infinite alternate;
+}
+.login-brand > * { position: relative; z-index: 1; }
+.login-brand .brand-mark { animation: ks-icon-float 3.2s ease-in-out infinite alternate; }
+.login-points .ic { animation: ks-icon-float 2.8s ease-in-out infinite alternate; }
+.login-points li:nth-child(2) .ic { animation-delay: -1.9s; }
+.login-points li:nth-child(3) .ic { animation-delay: -3.7s; }
+
+/* Dashboard: ikon KPI melayang pelan bergantian (kartu/angka diam) */
+.stat-ic {
+  animation: ks-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both,
+             ks-icon-float-sm 3.4s ease-in-out 1s infinite alternate;
+}
+.stats-grid .stat-card:nth-child(2) .stat-ic { animation-delay: 160ms, -1.2s; }
+.stats-grid .stat-card:nth-child(3) .stat-ic { animation-delay: 160ms, -2.4s; }
+/* Logo sidebar bernapas pelan di semua halaman desktop */
+.sidebar .brand-mark { animation: ks-icon-float-sm 3.6s ease-in-out infinite alternate; }
+
 /* ---------- Gerakan ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
